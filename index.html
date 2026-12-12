@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-motion="play">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dunia Makanan 3D - Kelas Ka Fakhriy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=food7">
+  <script src="data.js?v=food7" defer></script>
+  <script src="world3d.js?v=food7" defer></script>
+  <script src="app.js?v=food7" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten utama</a>
+
+  <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
+  <canvas class="world-3d-canvas no-print" id="world-3d" width="1280" height="800" aria-hidden="true"></canvas>
+  <canvas class="fx-canvas no-print" id="fx-canvas" width="1280" height="800" aria-hidden="true"></canvas>
+
+  <div class="opening-overlay no-print" id="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+    <div class="curtain curtain-left" aria-hidden="true"></div>
+    <div class="curtain curtain-right" aria-hidden="true"></div>
+    <div class="opening-card" id="opening-card">
+      <div class="opening-rays" aria-hidden="true"></div>
+      <div class="opening-emblem" aria-hidden="true">
+        <svg class="opening-owl" viewBox="0 0 124 124" width="112" height="112">
+          <defs>
+            <linearGradient id="openOwlGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B8BFF"></stop>
+              <stop offset="100%" stop-color="#1952C4"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M30 62c0-21 14-35 32-35s32 14 32 35v18c0 17-14 29-32 29S30 97 30 80V62z" fill="url(#openOwlGrad)" stroke="#16264D" stroke-width="3.6"></path>
+          <path d="M40 76c0-11 10-18 22-18s22 7 22 18v11c0 10-10 18-22 18s-22-8-22-18V76z" fill="#FFF4D1" stroke="#16264D" stroke-width="3"></path>
+          <path d="M29 63c-11 5-13 19-3 25 4 3 9 1 10-5" fill="#1749B3" stroke="#16264D" stroke-width="3.5" stroke-linecap="round"></path>
+          <path d="M95 63c11 5 13 19 3 25-4 3-9 1-10-5" fill="#1749B3" stroke="#16264D" stroke-width="3.5" stroke-linecap="round"></path>
+          <circle cx="48" cy="56" r="12.5" fill="#FFFFFF" stroke="#16264D" stroke-width="3"></circle>
+          <circle cx="76" cy="56" r="12.5" fill="#FFFFFF" stroke="#16264D" stroke-width="3"></circle>
+          <circle cx="50" cy="56" r="5.2" fill="#16264D"></circle>
+          <circle cx="74" cy="56" r="5.2" fill="#16264D"></circle>
+          <circle cx="51.6" cy="54" r="2" fill="#FFFFFF"></circle>
+          <circle cx="75.6" cy="54" r="2" fill="#FFFFFF"></circle>
+          <circle cx="38" cy="68" r="5" fill="#FF85A1" opacity="0.72"></circle>
+          <circle cx="86" cy="68" r="5" fill="#FF85A1" opacity="0.72"></circle>
+          <path d="M56.5 65l5.5 7.5 5.5-7.5z" fill="#FFC42E" stroke="#16264D" stroke-width="2.6" stroke-linejoin="round"></path>
+          <!-- Chef Toque Hat -->
+          <path d="M40 31c-7-2-10-10-5-16 4-5 11-5 15-1 3-6 13-8 20-3 4-4 13-3 16 3 4 6 0 14-7 17v9H40v-9z" fill="#FFFFFF" stroke="#16264D" stroke-width="3.2" stroke-linejoin="round"></path>
+          <rect x="40" y="34" width="44" height="8" rx="3" fill="#D93E22" stroke="#16264D" stroke-width="2.6"></rect>
+          <!-- Mini Pink Donut held in wing -->
+          <circle cx="96" cy="88" r="13" fill="#FF6BA5" stroke="#16264D" stroke-width="3"></circle>
+          <circle cx="96" cy="88" r="4.5" fill="#FFF7E6" stroke="#16264D" stroke-width="2.4"></circle>
+        </svg>
+      </div>
+      <p class="opening-kicker">Petualangan Dunia Makanan 3D</p>
+      <h2 class="opening-title" id="opening-title">Dapur 3D Kelas Ka Fakhriy</h2>
+      <p class="opening-sub">Pilih &amp; kustom karakter makanan 3D milikmu, tulis sifat &amp; pesan untuk Ka Fakhriy, lalu buka kotak bento nilaimu!</p>
+      <div class="opening-actions">
+        <button type="button" class="toy-btn toy-btn-gold opening-start-btn" id="start-with-music-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span>Masuk Dapur 3D &amp; Putar Lagu!</span>
+        </button>
+        <button type="button" class="opening-silent-btn" id="start-silent-btn">Masuk tanpa lagu</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" id="brand-trigger" aria-label="Kelas Ka Fakhriy">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <path d="M14 2.8l3.2 6.5 7.2 1-5.2 5.1 1.2 7.2L14 19.2l-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1L14 2.8z" fill="#FFE066" stroke="#8C4A00" stroke-width="2" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span class="brand-name" id="brand-name">Kelas Ka Fakhriy</span>
+      </button>
+
+      <nav class="header-controls" aria-label="Pengaturan musik dan tampilan">
+        <button
+          type="button"
+          class="toy-icon-btn music-btn"
+          id="music-toggle"
+          aria-pressed="false"
+          aria-label="Putar lagu latar"
+          title="Putar atau jeda lagu latar"
+        >
+          <span class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span class="control-label" id="music-label">Putar Lagu</span>
+        </button>
+
+        <button
+          type="button"
+          class="toy-icon-btn"
+          id="motion-toggle"
+          aria-pressed="false"
+          aria-label="Jeda animasi 3D"
+          title="Jeda atau lanjutkan dunia 3D"
+        >
+          <svg class="icon-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <line x1="9" y1="6" x2="9" y2="18"></line>
+            <line x1="15" y1="6" x2="15" y2="18"></line>
+          </svg>
+          <svg class="icon-play" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="7 5 19 12 7 19 7 5"></polygon>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="toy-icon-btn"
+          id="sfx-toggle"
+          aria-pressed="true"
+          aria-label="Matikan efek suara"
+          title="Nyalakan atau matikan efek suara tombol"
+        >
+          <svg class="icon-sfx-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg class="icon-sfx-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="control-label" id="sfx-label">Efek</span>
+        </button>
+
+        <button
+          type="button"
+          class="toy-icon-btn"
+          id="theme-toggle"
+          aria-pressed="false"
+          aria-label="Ganti ke mode malam"
+          title="Ganti langit siang atau malam"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="control-label" id="theme-label">Malam</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="konten-utama" class="main-wrap">
+    <section id="panel-murid" class="view-panel">
+      <div class="container stage-container">
+        <div class="journey-hud no-print" id="journey-hud" hidden>
+          <ol class="journey-steps" aria-label="Peta petualangan dapur 3D">
+            <li class="journey-node" data-step="1"><span class="node-num">1</span><span class="node-lbl">Daftar Nama</span></li>
+            <li class="journey-node" data-step="2"><span class="node-num">2</span><span class="node-lbl">Karakter 3D</span></li>
+            <li class="journey-node" data-step="3"><span class="node-num">3</span><span class="node-lbl">Sifat &amp; Pesan</span></li>
+            <li class="journey-node" data-step="4"><span class="node-num">4</span><span class="node-lbl">Kotak Bento</span></li>
+          </ol>
+          <div class="locked-pilot-pill" id="locked-pilot-pill" hidden>
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <rect x="4" y="9" width="12" height="8" rx="2"></rect>
+              <path d="M7 9V6.5a3 3 0 0 1 6 0V9"></path>
+            </svg>
+            <span id="locked-pilot-text"></span>
+          </div>
+        </div>
+
+        <div class="state-card" id="state-loading" hidden>
+          <div class="loader-track" aria-hidden="true">
+            <div class="loader-bar"></div>
+          </div>
+          <h1 class="state-title">Menyiapkan dapur makanan 3D...</h1>
+          <p class="state-desc">Sebentar ya, donat, burger, dan es krim 3D sedang disiapkan.</p>
+        </div>
+
+        <div class="state-card state-error" id="state-error" role="alert" hidden>
+          <h1 class="state-title">Ups, data nilai belum bisa dibaca</h1>
+          <p class="state-desc" id="error-message">Terjadi kesalahan saat membaca data nilai.</p>
+          <div class="state-actions">
+            <button type="button" class="toy-btn toy-btn-blue" id="retry-load-btn">Coba Muat Ulang</button>
+          </div>
+        </div>
+
+        <div class="state-card state-empty" id="state-empty-data">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 120 96" width="108" height="86" fill="none">
+              <rect x="14" y="18" width="92" height="66" rx="16" fill="#FFE8A3" stroke="#16264D" stroke-width="3.6"></rect>
+              <path d="M18 24l42 30 42-30" stroke="#16264D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="60" cy="52" r="14" fill="#CC371D" stroke="#16264D" stroke-width="3.2"></circle>
+              <path d="M60 44.5l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.3-4.4 2.3.8-5-3.6-3.5 5-.7 2.2-4.5z" fill="#FFE066"></path>
+            </svg>
+          </div>
+          <h1 class="state-title">Dapur Nilai Belum Dibuka</h1>
+          <p class="state-desc">
+            Kotak bento nilai dari Ka Fakhriy belum dibagikan. Sambil menunggu, kamu bisa buat &amp; kustom karakter makanan 3D-mu dulu!
+          </p>
+          <div class="state-actions">
+            <button type="button" class="toy-btn toy-btn-coral" id="empty-open-char-btn">Pilih &amp; Kustom Karakter 3D!</button>
+          </div>
+        </div>
+
+        <!-- ISLAND 1: Privacy-Locked Name Lookup (no classmate list!) -->
+        <section class="step-card island-card" id="island-identity" hidden aria-labelledby="island1-title">
+          <div class="island-hero">
+            <button type="button" class="mascot-btn" id="hero-mascot-btn" aria-label="Sapa Bubu si pilot kelas" title="Pencet aku!">
+              <svg class="owl-svg" viewBox="0 0 124 124" width="88" height="88" aria-hidden="true">
+                <g class="owl-body-group">
+                  <path d="M30 60c0-21 14-35 32-35s32 14 32 35v18c0 17-14 29-32 29S30 95 30 78V60z" fill="#266BE3" stroke="#16264D" stroke-width="3.6"></path>
+                  <path d="M40 74c0-11 10-18 22-18s22 7 22 18v11c0 10-10 18-22 18s-22-8-22-18V74z" fill="#FFF4D1" stroke="#16264D" stroke-width="3"></path>
+                  <circle cx="48" cy="54" r="12" fill="#FFFFFF" stroke="#16264D" stroke-width="3"></circle>
+                  <circle cx="76" cy="54" r="12" fill="#FFFFFF" stroke="#16264D" stroke-width="3"></circle>
+                  <circle cx="50" cy="54" r="5" fill="#16264D"></circle>
+                  <circle cx="74" cy="54" r="5" fill="#16264D"></circle>
+                  <path d="M56.5 63l5.5 7.5 5.5-7.5z" fill="#FFC42E" stroke="#16264D" stroke-width="2.6" stroke-linejoin="round"></path>
+                  <path d="M42 22c0-5 9-9 20-9s20 4 20 9v5H42v-5z" fill="#177E4E" stroke="#16264D" stroke-width="3.2"></path>
+                  <circle cx="62" cy="11" r="4.5" fill="#FFE066" stroke="#16264D" stroke-width="2.6"></circle>
+                </g>
+              </svg>
+              <span class="mascot-bubble" id="hero-mascot-bubble" hidden>Siap masuk ke dapur nilai 3D?</span>
+            </button>
+            <div>
+              <span class="island-kicker">Stasiun 1: Meja Koki</span>
+              <h1 id="island1-title">Masukkan Namamu Sendiri</h1>
+              <p class="step-hint" id="page-subtitle">Demi menjaga privasi, setiap perangkat hanya bisa membuka nilai milikmu sendiri.</p>
+            </div>
+          </div>
+
+          <form id="identity-form" class="grade-form" novalidate>
+            <div class="field-group">
+              <span class="field-label" id="pick-class-label">Pilih Kelasmu</span>
+              <div class="class-filter-bar" role="radiogroup" aria-labelledby="pick-class-label">
+                <button type="button" class="filter-pill" role="radio" aria-checked="true" data-pick-class="Kelas 6">Kelas 6</button>
+                <button type="button" class="filter-pill" role="radio" aria-checked="false" data-pick-class="Kelas 5">Kelas 5</button>
+                <button type="button" class="filter-pill" role="radio" aria-checked="false" data-pick-class="Kelas 4">Kelas 4</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="search-student" class="field-label">Ketik Nama Lengkapmu</label>
+              <input
+                type="text"
+                id="search-student"
+                class="toy-input"
+                placeholder="Tulis namamu di sini..."
+                autocomplete="off"
+                required
+              >
+            </div>
+
+            <p class="form-error" id="identity-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="toy-btn toy-btn-blue" id="find-me-btn">Cari Namaku</button>
+            </div>
+          </form>
+
+          <div class="confirm-shield" id="identity-confirm-box" hidden>
+            <p class="confirm-title" id="confirm-student-title">Ketemu!</p>
+            <p class="confirm-desc" id="confirm-student-desc">
+              Setelah kamu pencet Ya, perangkat ini akan terkunci khusus untuk nilaimu sendiri dan tidak bisa dipakai mencari nilai teman lain.
+            </p>
+            <div class="form-actions">
+              <button type="button" class="toy-btn toy-btn-coral" id="confirm-lock-btn">Ya, Ini Namaku! Pilih Karakter 3D!</button>
+              <button type="button" class="toy-btn toy-btn-cream" id="cancel-lock-btn">Bukan, Ketik Ulang</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 2: Interactive 3D Choose Your Character & Customizer Studio -->
+        <section class="step-card island-card char-studio-card" id="island-character" hidden aria-labelledby="char-studio-title">
+          <div class="step-card-head">
+            <span class="step-num step-num-blue" aria-hidden="true">2</span>
+            <div>
+              <span class="island-kicker" id="char-studio-kicker">Stasiun 2: Studio Karakter 3D</span>
+              <h2 id="char-studio-title">Pilih &amp; Kustom Karakter Makanan 3D-mu!</h2>
+              <p class="step-hint">Geser karakter untuk memutar 360 derajat, lalu kustom rasa, topi, aksesoris, dan ekspresinya!</p>
+            </div>
+          </div>
+
+          <div class="char-studio-grid">
+            <div class="char-stage-col">
+              <div class="char-canvas-frame">
+                <canvas id="char-3d-canvas" class="char-3d-canvas" width="380" height="380" aria-label="Pratinjau karakter makanan 3D interaktif"></canvas>
+                <span class="char-drag-hint" aria-hidden="true">Geser untuk putar 360°</span>
+              </div>
+              <p class="char-live-badge" id="char-live-badge">Koki Donat Stroberi</p>
+              <div class="char-stage-btns">
+                <button type="button" class="toy-btn toy-btn-gold toy-btn-sm" id="char-pose-btn">Lompat &amp; Gaya!</button>
+                <button type="button" class="toy-btn toy-btn-cream toy-btn-sm" id="char-random-btn">Acak Gaya!</button>
+              </div>
+            </div>
+
+            <div class="char-controls-col">
+              <div class="custom-group">
+                <span class="field-label" id="lbl-char-base">1. Pilih Karakter Makanan</span>
+                <div class="custom-chip-grid" role="radiogroup" aria-labelledby="lbl-char-base">
+                  <button type="button" class="custom-chip" role="radio" aria-checked="true" data-char-base="donat">Koki Donat</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-base="burger">Kapten Burger</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-base="eskrim">Pangeran Es Krim</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-base="boba">Ksatria Boba</button>
+                </div>
+              </div>
+
+              <div class="custom-group">
+                <span class="field-label" id="lbl-char-flavor">2. Pilih Rasa &amp; Warna</span>
+                <div class="flavor-swatch-row" role="radiogroup" aria-labelledby="lbl-char-flavor">
+                  <button type="button" class="flavor-chip" role="radio" aria-checked="true" data-char-flavor="stroberi">
+                    <span class="swatch-dot" style="background-color:#FF6BA5" aria-hidden="true"></span><span>Stroberi</span>
+                  </button>
+                  <button type="button" class="flavor-chip" role="radio" aria-checked="false" data-char-flavor="cokelat">
+                    <span class="swatch-dot" style="background-color:#7A4224" aria-hidden="true"></span><span>Cokelat</span>
+                  </button>
+                  <button type="button" class="flavor-chip" role="radio" aria-checked="false" data-char-flavor="matcha">
+                    <span class="swatch-dot" style="background-color:#42B566" aria-hidden="true"></span><span>Matcha</span>
+                  </button>
+                  <button type="button" class="flavor-chip" role="radio" aria-checked="false" data-char-flavor="blueberry">
+                    <span class="swatch-dot" style="background-color:#4689FF" aria-hidden="true"></span><span>Bluberi</span>
+                  </button>
+                  <button type="button" class="flavor-chip" role="radio" aria-checked="false" data-char-flavor="mangga">
+                    <span class="swatch-dot" style="background-color:#FFB52E" aria-hidden="true"></span><span>Mangga</span>
+                  </button>
+                  <button type="button" class="flavor-chip" role="radio" aria-checked="false" data-char-flavor="taro">
+                    <span class="swatch-dot" style="background-color:#9666FF" aria-hidden="true"></span><span>Taro</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="custom-group">
+                <span class="field-label" id="lbl-char-hat">3. Pilih Topi 3D</span>
+                <div class="custom-chip-row" role="radiogroup" aria-labelledby="lbl-char-hat">
+                  <button type="button" class="custom-chip" role="radio" aria-checked="true" data-char-hat="koki">Topi Koki</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-hat="mahkota">Mahkota</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-hat="ceri">Ceri Krim</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-hat="bintang">Bintang</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-hat="polos">Polos</button>
+                </div>
+              </div>
+
+              <div class="custom-group">
+                <span class="field-label" id="lbl-char-acc">4. Pilih Aksesoris 3D</span>
+                <div class="custom-chip-row" role="radiogroup" aria-labelledby="lbl-char-acc">
+                  <button type="button" class="custom-chip" role="radio" aria-checked="true" data-char-acc="dasi">Dasi Kupu</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-acc="kacamata">Kacamata</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-acc="sayap">Sayap Mini</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-acc="polos">Polos</button>
+                </div>
+              </div>
+
+              <div class="custom-group">
+                <span class="field-label" id="lbl-char-mood">5. Ekspresi Wajah</span>
+                <div class="custom-chip-row" role="radiogroup" aria-labelledby="lbl-char-mood">
+                  <button type="button" class="custom-chip" role="radio" aria-checked="true" data-char-mood="ceria">Ceria</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-mood="keren">Keren</button>
+                  <button type="button" class="custom-chip" role="radio" aria-checked="false" data-char-mood="imut">Imut</button>
+                </div>
+              </div>
+
+              <div class="custom-group">
+                <label for="char-nickname-input" class="field-label">6. Nama Julukan Karaktermu (opsional)</label>
+                <input type="text" id="char-nickname-input" class="toy-input" maxlength="28" placeholder="Contoh: Donat Super, Kapten Juara..." autocomplete="off">
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="toy-btn toy-btn-coral" id="char-confirm-btn">Pakai Karakter 3D Ini &amp; Lanjut!</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 3: Mandatory Ka Fakhriy Traits & Message Gate -->
+        <section class="step-card island-card" id="island-message" hidden aria-labelledby="island2-title">
+          <div class="step-card-head">
+            <span class="step-num step-num-green" aria-hidden="true">3</span>
+            <div>
+              <span class="island-kicker" id="island2-pilot">Stasiun 3: Sifat &amp; Pesan Ka Fakhriy</span>
+              <h2 id="island2-title">Pilih Pelajaran, Tulis Sifat &amp; Pesan untuk Ka Fakhriy</h2>
+              <p class="step-hint" id="subject-meta">Wajib tulis sifat Ka Fakhriy dan pesanmu terlebih dahulu sebelum membuka Kotak Bento Nilai 3D.</p>
+            </div>
+          </div>
+
+          <div id="subject-chips" class="subject-grid" role="radiogroup" aria-label="Mata pelajaran milikmu"></div>
+
+          <div class="message-gate-inner" id="message-gate-box">
+            <div class="gate-header-row">
+              <div class="padlock-badge" id="padlock-badge" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="44" height="44" fill="none">
+                  <path class="padlock-shackle" d="M18 24v-6a10 10 0 0 1 20 0v6" stroke="#16264D" stroke-width="4.5" stroke-linecap="round"></path>
+                  <rect x="12" y="23" width="32" height="24" rx="7" fill="#FFD147" stroke="#16264D" stroke-width="3.6"></rect>
+                  <circle cx="28" cy="34" r="3.5" fill="#16264D"></circle>
+                  <path d="M28 37v4" stroke="#16264D" stroke-width="3" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div class="unlock-progress-wrap">
+                <div class="unlock-progress-head">
+                  <span id="unlock-progress-label">0 dari 2 kolom wajib terisi</span>
+                  <span id="unlock-progress-pct">0%</span>
+                </div>
+                <div class="unlock-track">
+                  <div class="unlock-bar" id="unlock-bar"></div>
+                </div>
+              </div>
+            </div>
+
+            <form id="message-gate-form" class="grade-form" novalidate>
+              <div class="field-group">
+                <label for="input-kesan" class="field-label">Menurut kamu, Ka Fakhriy itu orangnya seperti apa? (Wajib)</label>
+                <div class="trait-chips" id="trait-chips" aria-label="Pilihan cepat sifat Ka Fakhriy">
+                  <button type="button" class="trait-chip" data-trait="Baik dan sabar">Baik &amp; sabar</button>
+                  <button type="button" class="trait-chip" data-trait="Seru banget">Seru banget</button>
+                  <button type="button" class="trait-chip" data-trait="Lucu dan ramah">Lucu &amp; ramah</button>
+                  <button type="button" class="trait-chip" data-trait="Jelas saat mengajar">Jelas mengajar</button>
+                  <button type="button" class="trait-chip" data-trait="Tegas tapi asyik">Tegas tapi asyik</button>
+                  <button type="button" class="trait-chip" data-trait="Suka kasih semangat">Suka kasih semangat</button>
+                </div>
+                <input type="text" id="input-kesan" class="toy-input" placeholder="Pencet pilihan di atas atau tulis sendiri sifat Ka Fakhriy..." required>
+              </div>
+
+              <div class="field-group">
+                <label for="input-pesan" class="field-label">Pesanmu untuk Ka Fakhriy (Wajib)</label>
+                <textarea id="input-pesan" class="toy-input message-textarea" rows="3" placeholder="Tulis ucapan, doa, atau pesan seru untuk Ka Fakhriy..." required></textarea>
+              </div>
+
+              <p class="form-error" id="gate-form-error" role="alert" hidden></p>
+
+              <div class="form-actions">
+                <button type="submit" class="toy-btn toy-btn-coral" id="unlock-submit-btn">
+                  <span class="btn-label">Kirim &amp; Buka Kotak Bento 3D!</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="already-messaged-box" id="already-messaged-box" hidden>
+            <p class="confirm-title">Sifat &amp; pesanmu untuk Ka Fakhriy sudah tersimpan!</p>
+            <p class="step-hint">Pilih mata pelajaran di atas lalu buka Kotak Bento Nilai 3D milikmu.</p>
+            <div class="form-actions">
+              <button type="button" class="toy-btn toy-btn-gold" id="direct-treasure-btn">Buka Kotak Bento Nilai 3D!</button>
+              <button type="button" class="toy-btn toy-btn-cream" id="rewrite-msg-btn">Tulis Ulang Pesan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 4: 3D Bento Treasure Box & Opened Star Report -->
+        <section class="treasure-stage" id="island-treasure" hidden aria-live="polite">
+          <div class="chest-overlay-card" id="chest-prompt-card">
+            <span class="island-kicker" id="chest-kicker">Stasiun 4: Kotak Bento Harta 3D</span>
+            <h2 id="chest-heading">Kotak Bento Nilaimu Sudah di Depan Mata!</h2>
+            <p class="step-hint" id="chest-sub">Pencet tombol emas di bawah untuk membuka kotak bento 3D dan melihat nilaimu!</p>
+            <div class="state-actions">
+              <button type="button" class="toy-btn toy-btn-gold opening-start-btn" id="open-chest-btn">
+                <span>Buka Kotak Bento 3D!</span>
+              </button>
+            </div>
+          </div>
+
+          <article class="report-sheet" id="report-sheet" hidden>
+            <canvas class="celebration-canvas" id="celebration-canvas" width="760" height="460" aria-hidden="true"></canvas>
+
+            <header class="sheet-header">
+              <div class="sheet-identity">
+                <div class="sheet-badge-row">
+                  <span class="class-tag" id="sheet-class">Kelas</span>
+                  <span class="char-report-pill" id="sheet-char-pill" hidden></span>
+                </div>
+                <h2 class="sheet-student-name" id="sheet-student-name"></h2>
+              </div>
+              <div class="sheet-header-actions no-print">
+                <button type="button" class="toy-btn toy-btn-cream toy-btn-sm" id="print-sheet-btn">Cetak</button>
+              </div>
+            </header>
+
+            <div class="report-subject-switcher no-print" id="report-subject-switcher" aria-label="Pindah mata pelajaran milikmu"></div>
+
+            <div class="sheet-body" id="sheet-single-view">
+              <div class="stars-banner" id="star-meter" aria-label="Perolehan bintang">
+                <svg class="star-slot" data-star="1" viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">
+                  <path d="M20 4l4.8 9.8 10.8 1.6-7.8 7.6 1.8 10.7L20 28.6l-9.6 5.1 1.8-10.7-7.8-7.6 10.8-1.6L20 4z" stroke-width="2.6" stroke-linejoin="round"></path>
+                </svg>
+                <svg class="star-slot" data-star="2" viewBox="0 0 40 40" width="58" height="58" aria-hidden="true">
+                  <path d="M20 4l4.8 9.8 10.8 1.6-7.8 7.6 1.8 10.7L20 28.6l-9.6 5.1 1.8-10.7-7.8-7.6 10.8-1.6L20 4z" stroke-width="2.6" stroke-linejoin="round"></path>
+                </svg>
+                <svg class="star-slot" data-star="3" viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">
+                  <path d="M20 4l4.8 9.8 10.8 1.6-7.8 7.6 1.8 10.7L20 28.6l-9.6 5.1 1.8-10.7-7.8-7.6 10.8-1.6L20 4z" stroke-width="2.6" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+
+              <div class="score-stage">
+                <div class="gauge-wrap">
+                  <svg class="score-gauge" viewBox="0 0 180 180" width="180" height="180" role="img" aria-labelledby="gauge-title">
+                    <title id="gauge-title">Grafik lingkar nilai</title>
+                    <circle class="gauge-track" cx="90" cy="90" r="74"></circle>
+                    <g class="gauge-arc-group">
+                      <circle class="gauge-fill" id="gauge-fill" cx="90" cy="90" r="74"></circle>
+                    </g>
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="score-number" id="score-number">0</span>
+                    <span class="score-max">dari 100</span>
+                  </div>
+                </div>
+
+                <div class="score-details">
+                  <div class="subject-title-row">
+                    <span class="subject-badge-icon" id="single-subject-icon" aria-hidden="true"></span>
+                    <h3 class="subject-heading" id="single-subject-name"></h3>
+                  </div>
+
+                  <div class="stamp-row">
+                    <span class="predicate-stamp" id="predicate-stamp"></span>
+                    <span class="status-label" id="status-label"></span>
+                  </div>
+
+                  <p class="cheer-message" id="cheer-message"></p>
+
+                  <div class="kkm-meter" aria-label="Perbandingan terhadap KKM">
+                    <div class="kkm-meter-head">
+                      <span id="kkm-text">Target KKM 75</span>
+                      <span id="kkm-delta"></span>
+                    </div>
+                    <div class="kkm-track">
+                      <div class="kkm-bar" id="kkm-bar"></div>
+                      <div class="kkm-marker" id="kkm-marker" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="teacher-note-box" id="teacher-note-box" hidden>
+                <span class="note-label">Pesan dari Ka Fakhriy</span>
+                <p class="note-text" id="teacher-note-text"></p>
+              </div>
+
+              <div class="sent-message-recap" id="sent-message-recap" hidden>
+                <span class="note-label">Pesanmu untuk Ka Fakhriy Tersimpan</span>
+                <p class="recap-kesan" id="recap-kesan"></p>
+                <p class="recap-pesan" id="recap-pesan"></p>
+              </div>
+
+              <div class="play-actions no-print">
+                <button type="button" class="toy-btn toy-btn-coral" id="cheer-btn">
+                  <span class="btn-label" id="cheer-btn-label">Pencet Rayakan 3D!</span>
+                </button>
+                <button type="button" class="toy-btn toy-btn-gold" id="replay-chest-btn">Buka Bento 3D Lagi</button>
+                <button type="button" class="toy-btn toy-btn-cream" id="edit-char-btn">Kustom Karakter 3D</button>
+              </div>
+            </div>
+
+            <div class="sheet-body" id="sheet-all-view" hidden>
+              <div class="summary-strip">
+                <div class="summary-item">
+                  <span class="summary-label">Rata-rata Nilai</span>
+                  <strong class="summary-value" id="summary-average">0</strong>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Total Bintang</span>
+                  <strong class="summary-value" id="summary-stars">0</strong>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Mapel Tuntas</span>
+                  <strong class="summary-value" id="summary-passed">0</strong>
+                </div>
+              </div>
+              <ul class="all-subjects-grid" id="all-subjects-list" aria-label="Ringkasan semua mata pelajaran milikmu"></ul>
+            </div>
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <!-- SECRET PASSWORD-PROTECTED PANEL KA FAKHRIY -->
+    <section id="panel-guru" class="view-panel" hidden aria-label="Panel rahasia Ka Fakhriy">
+      <div class="container teacher-container">
+        <header class="teacher-header">
+          <div>
+            <h2>Panel Rahasia Ka Fakhriy</h2>
+            <p class="hero-subtitle">Kelola nilai Kelas 6 (Bahasa Arab, Fiqih, PJOK), Kelas 5 &amp; 4 (Bahasa Arab), pesan murid, dan kunci perangkat.</p>
+          </div>
+          <div class="teacher-top-actions">
+            <button type="button" class="toy-btn toy-btn-coral" id="download-data-btn">
+              <span class="btn-label">Unduh data.js</span>
+            </button>
+            <button type="button" class="toy-btn toy-btn-cream" id="open-guide-btn">Cara Pakai</button>
+            <button type="button" class="toy-btn toy-btn-blue" id="lock-teacher-btn">Keluar &amp; Kunci</button>
+          </div>
+        </header>
+
+        <section class="step-card sheets-sync-card" aria-label="Koneksi database Google Sheets">
+          <div class="sheets-card-head">
+            <div>
+              <h3>Database Google Sheets (Real-Time)</h3>
+              <p class="step-hint" id="sheets-status-text">Belum terhubung. Saat ini memakai penyimpanan lokal browser.</p>
+            </div>
+            <span class="sheets-status-pill" id="sheets-status-pill">Mode Lokal</span>
+          </div>
+          <form id="sheets-config-form" class="sheets-form" novalidate>
+            <label for="sheets-url-input" class="field-label">URL Web App Google Apps Script (berakhiran /exec)</label>
+            <div class="sheets-input-row">
+              <input
+                type="url"
+                id="sheets-url-input"
+                class="toy-input"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                autocomplete="off"
+              >
+              <button type="submit" class="toy-btn toy-btn-green toy-btn-sm" id="save-sheets-btn">
+                <span class="btn-label">Hubungkan</span>
+              </button>
+              <button type="button" class="toy-btn toy-btn-blue toy-btn-sm" id="sync-sheets-btn" disabled>
+                <span class="btn-label">Sinkronkan</span>
+              </button>
+              <button type="button" class="toy-btn toy-btn-gold toy-btn-sm" id="push-all-sheets-btn" disabled>
+                <span class="btn-label">Upload Semua ke Sheets</span>
+              </button>
+              <button type="button" class="toy-btn toy-btn-cream toy-btn-sm" id="disconnect-sheets-btn" hidden>
+                <span class="btn-label">Putuskan</span>
+              </button>
+            </div>
+            <p class="form-error" id="sheets-form-error" role="alert" hidden></p>
+          </form>
+        </section>
+
+        <section class="step-card device-lock-card" aria-label="Kunci privasi perangkat">
+          <div>
+            <h3>Kunci Privasi 1 Murid di Perangkat Ini</h3>
+            <p class="step-hint" id="device-lock-status">Belum ada murid yang mengunci perangkat ini.</p>
+          </div>
+          <button type="button" class="toy-btn toy-btn-gold toy-btn-sm" id="reset-device-lock-btn" disabled>
+            <span class="btn-label">Reset Kunci Murid</span>
+          </button>
+        </section>
+
+        <section class="step-card teacher-roster-card" aria-labelledby="table-heading">
+          <div class="table-card-head">
+            <div>
+              <h3 id="table-heading">Daftar Kelas &amp; Input Nilai via Pencarian</h3>
+              <p class="table-summary" id="teacher-table-summary">0 murid, 0 entri nilai</p>
+            </div>
+            <div class="table-head-actions">
+              <button
+                type="button"
+                class="toy-btn btn-danger-hold toy-btn-sm"
+                id="hold-clear-btn"
+                aria-label="Tahan 1,4 detik untuk menghapus semua data"
+                disabled
+              >
+                <span class="hold-fill" aria-hidden="true"></span>
+                <span class="hold-label">Tahan untuk Hapus Semua</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="roster-toolbar">
+            <div class="roster-class-bar" id="teacher-class-tabs" role="tablist" aria-label="Filter kelas murid">
+              <button type="button" class="class-tab-btn" role="tab" aria-selected="true" data-teacher-class="ALL">Semua Kelas</button>
+              <button type="button" class="class-tab-btn" role="tab" aria-selected="false" data-teacher-class="Kelas 6">Kelas 6</button>
+              <button type="button" class="class-tab-btn" role="tab" aria-selected="false" data-teacher-class="Kelas 5">Kelas 5</button>
+              <button type="button" class="class-tab-btn" role="tab" aria-selected="false" data-teacher-class="Kelas 4">Kelas 4</button>
+            </div>
+
+            <div class="roster-subject-bar" id="teacher-subject-bar" aria-label="Pilih mata pelajaran aktif untuk input cepat"></div>
+
+            <div class="roster-search-row">
+              <label for="teacher-search-input" class="sr-only">Cari nama murid untuk langsung input nilai</label>
+              <input
+                type="search"
+                id="teacher-search-input"
+                class="toy-input"
+                placeholder="Ketik nama murid (mis. wildan, adisti, gibran) untuk langsung isi nilai..."
+                autocomplete="off"
+              >
+              <button type="button" class="toy-btn toy-btn-cream toy-btn-sm" id="teacher-search-clear" hidden>Hapus Cari</button>
+            </div>
+            <p class="roster-filter-info" id="roster-filter-info">Menampilkan 0 murid</p>
+          </div>
+
+          <div class="teacher-empty" id="teacher-empty">
+            <p>Belum ada data murid di kelas ini. Tambahkan lewat menu di bawah atau cari di kelas lain.</p>
+          </div>
+
+          <div class="roster-list" id="teacher-roster-list" hidden></div>
+        </section>
+
+        <section class="step-card teacher-input-card" aria-label="Menu pengelolaan Ka Fakhriy">
+          <div class="subtab-bar" role="tablist" aria-label="Pilih menu panel guru">
+            <button type="button" class="subtab-btn" id="subtab-single" role="tab" aria-selected="true" aria-controls="pane-single">
+              Tambah Murid / Nilai Baru
+            </button>
+            <button type="button" class="subtab-btn" id="subtab-bulk" role="tab" aria-selected="false" aria-controls="pane-bulk">
+              Tempel Banyak dari Excel
+            </button>
+            <button type="button" class="subtab-btn" id="subtab-messages" role="tab" aria-selected="false" aria-controls="pane-messages">
+              Pesan untuk Ka Fakhriy
+              <span class="subtab-badge" id="messages-count-badge">0</span>
+            </button>
+          </div>
+
+          <div id="pane-single" role="tabpanel" aria-labelledby="subtab-single">
+            <form id="add-grade-form" class="grade-form" novalidate>
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="input-nama" class="field-label">Nama Murid</label>
+                  <input type="text" id="input-nama" class="toy-input" list="datalist-murid" placeholder="Nama lengkap murid" required>
+                  <datalist id="datalist-murid"></datalist>
+                </div>
+                <div class="field-group">
+                  <label for="input-kelas" class="field-label">Kelas</label>
+                  <select id="input-kelas" class="toy-input">
+                    <option value="Kelas 6">Kelas 6 (Bahasa Arab, Fiqih, PJOK)</option>
+                    <option value="Kelas 5">Kelas 5 (Bahasa Arab)</option>
+                    <option value="Kelas 4">Kelas 4 (Bahasa Arab)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="quick-subject-row" id="teacher-quick-subjects" aria-label="Pilih cepat mata pelajaran sesuai kelas"></div>
+
+              <div class="form-grid-3">
+                <div class="field-group">
+                  <label for="input-mapel" class="field-label">Mata Pelajaran</label>
+                  <input type="text" id="input-mapel" class="toy-input" list="datalist-mapel" value="Bahasa Arab" placeholder="Bahasa Arab, Fiqih, PJOK" required>
+                  <datalist id="datalist-mapel"></datalist>
+                </div>
+                <div class="field-group">
+                  <label for="input-nilai" class="field-label">Nilai (0 sampai 100)</label>
+                  <input type="number" id="input-nilai" class="toy-input" min="0" max="100" step="1" placeholder="0 - 100" required>
+                </div>
+                <div class="field-group">
+                  <label for="input-kkm" class="field-label">KKM</label>
+                  <input type="number" id="input-kkm" class="toy-input" min="0" max="100" step="1" value="75">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="input-catatan" class="field-label">Pesan Semangat dari Ka Fakhriy (opsional)</label>
+                <input type="text" id="input-catatan" class="toy-input" placeholder="Misal: Mumtaz, terus rajin berlatih ya!">
+              </div>
+
+              <p class="form-error" id="single-form-error" role="alert" hidden></p>
+
+              <div class="form-actions">
+                <button type="submit" class="toy-btn toy-btn-green" id="save-grade-btn">
+                  <span class="btn-label">Simpan Nilai</span>
+                </button>
+                <button type="reset" class="toy-btn toy-btn-cream">Kosongkan Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="pane-bulk" role="tabpanel" aria-labelledby="subtab-bulk" hidden>
+            <p class="step-hint bulk-help">
+              Tempel satu baris per nilai dengan urutan: <code>Nama, Mapel, Nilai, Kelas, Pesan (opsional)</code>.
+            </p>
+            <form id="bulk-form" class="grade-form" novalidate>
+              <div class="field-group">
+                <label for="bulk-textarea" class="field-label">Daftar Baris Nilai</label>
+                <textarea id="bulk-textarea" class="toy-input bulk-textarea" rows="5" placeholder="Nama Murid, Bahasa Arab, 92, Kelas 6, Mumtaz!&#10;Nama Murid, Fiqih, 88, Kelas 6"></textarea>
+              </div>
+              <p class="form-error" id="bulk-form-error" role="alert" hidden></p>
+              <div class="form-actions">
+                <button type="submit" class="toy-btn toy-btn-blue" id="bulk-import-btn">
+                  <span class="btn-label">Masukkan Semua Baris</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="pane-messages" role="tabpanel" aria-labelledby="subtab-messages" hidden>
+            <div class="messages-head">
+              <p class="step-hint" id="messages-summary-text">Belum ada pesan yang masuk dari murid.</p>
+              <button type="button" class="toy-btn toy-btn-blue toy-btn-sm" id="export-messages-btn" disabled>
+                <span class="btn-label">Unduh Pesan (.txt)</span>
+              </button>
+            </div>
+            <div class="messages-list" id="messages-list"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="password-modal-backdrop" hidden>
+    <div class="modal-dialog" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+      <div class="modal-head">
+        <h2 id="password-modal-title">Akses Khusus Ka Fakhriy</h2>
+        <button type="button" class="icon-close-btn" id="close-password-btn" aria-label="Tutup jendela kata sandi">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="password-form" class="grade-form" novalidate>
+        <div class="field-group">
+          <label for="teacher-password-input" class="field-label">Masukkan Kata Sandi</label>
+          <input type="password" id="teacher-password-input" class="toy-input" placeholder="Kata sandi panel guru" autocomplete="current-password" required>
+        </div>
+        <p class="form-error" id="password-form-error" role="alert" hidden></p>
+        <div class="modal-foot">
+          <button type="submit" class="toy-btn toy-btn-blue" id="submit-password-btn">Buka Panel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guide-modal-backdrop" hidden>
+    <div class="modal-dialog" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+      <div class="modal-head">
+        <h2 id="guide-modal-title">Cara Sambung Google Sheets &amp; Simpan Nilai</h2>
+        <button type="button" class="icon-close-btn" id="close-guide-btn" aria-label="Tutup panduan">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li>Buka <strong>sheets.new</strong> untuk membuat Google Spreadsheet baru, lalu klik menu <strong>Ekstensi &gt; Apps Script</strong>.</li>
+          <li>Salin seluruh isi file <code>google-apps-script.gs</code> di folder proyek dan tempel ke editor Apps Script, lalu klik <strong>Terapkan &gt; Deployment baru &gt; Aplikasi web</strong> (Jalankan sebagai: <strong>Saya</strong>, Akses: <strong>Siapa saja</strong>).</li>
+          <li>Salin URL Web App (berakhiran <code>/exec</code>), tempel di kotak <strong>Database Google Sheets</strong> pada Panel Ka Fakhriy, lalu klik <strong>Hubungkan</strong>.</li>
+          <li>Setelah terhubung, pencet <strong>Unduh data.js</strong> lalu timpa file <code>data.js</code> di folder proyek supaya semua HP murid otomatis terhubung ke Google Sheets milikmu.</li>
+          <li>Semua nilai dan pesan sifat Ka Fakhriy dari murid akan otomatis masuk ke tab <code>Nilai_Murid</code> dan <code>Pesan_Murid</code> di Google Sheets.</li>
+        </ol>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="toy-btn toy-btn-coral" id="confirm-guide-btn">Siap, Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p>Dapur 3D Dunia Makanan Kelas Ka Fakhriy.</p>
+      <button type="button" class="footer-link-btn" id="replay-opening-btn">Putar Opening Lagi</button>
+    </div>
+  </footer>
+</body>
+</html>
